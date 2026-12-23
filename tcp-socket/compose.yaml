@@ -1,0 +1,15 @@
+services:
+  lab:
+    build: .
+    container_name: tcp-socket
+    working_dir: /work
+    volumes:
+      - ./work:/work          # only this folder is shared with your Mac
+    ports:
+      - "127.0.0.1:9000:9000" # reachable from your Mac only, not your network
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 512           # stops fork bombs and thread explosions
+    tty: true
+    stdin_open: true
+    command: sleep infinity   # keeps the container alive so you can open terminals in it
