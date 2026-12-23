@@ -11,7 +11,7 @@ func main() {
 	listener, err := net.Listen("tcp", ":9000")
 	if err != nil {
 		fmt.Println("Error in creating server at port 9000")
-		return
+		return // I should return when the listen() fails
 	}
 	defer listener.Close()
 
@@ -23,22 +23,22 @@ func main() {
 			fmt.Println("Error in accepting and handing off the client")
 			return
 		}
+		defer conn.Close()
 
 		// send() and receive()
 		conn.SetDeadline(time.Now().Add(10* time.Second))
 		
 		conn.Read()
 		msg := []byte{1, 0, 2, 3}
-		random_number, err := conn.Write(msg)
+		no_of_bytes, err := conn.Write(msg)
 
 		if err!=nil {
 			fmt.Println("Error sending data to the client")
 			conn.Close()
 			break
 		}
-		fmt.Println("random number from conn.Write", random_number)
+		fmt.Println("Number of bytes written: ", no_of_bytes)
 
-		// I dont know what to do with read, I am completely lost
 	}
 
 }
