@@ -12,6 +12,9 @@ import (
 func main() {
 	// handles: socket() -> bind() -> listen()
 	listener, err := net.Listen("tcp", ":9000")
+	// note: Listen() automatically sets SO_REUSEADDR on Unix-like systems, so I dont need to configure it manually
+	// * What does SO_REUSEADDR do: usually it takes around 60s for a address to be free after a program uses it (this is know as time wait)
+	// * setting this option allows us to bypass this and use the address (bind()) instantly instead of getting a address already in use error
 	if err != nil {
 		fmt.Println("Error in creating server at port 9000\n", err)
 		return // I should return when the listen() fails
@@ -28,13 +31,13 @@ func main() {
 		}
 
 		// send() and receive()
-		echo(conn)
+		go echo(conn)
 	}
 
 }
 
 func echo(conn net.Conn) {
-	defer conn.Close() 
+	defer conn.Close() // close the conn here so each goroutine cleans up its own connection
 
 	// make a slice of type byte {0 to 255} (0 as default value) and a size of 1024
 	buffer := make([]byte, 1024)
